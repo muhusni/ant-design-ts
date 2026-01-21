@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Card, Tag, Space, Tooltip, message, Form, Input, DatePicker, Select, Row, Col } from 'antd';
-import { EyeOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { EyeOutlined, EditOutlined, PlusOutlined, HistoryOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import DocumentService from '../services/DocumentService';
 import { DocumentResponse, DocumentStatusCode } from '../types/api';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import DocumentActionModal from '../components/DocumentActionModal';
+import DocumentHistoryModal from '../components/DocumentHistoryModal';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -17,6 +18,7 @@ const DocumentList: React.FC = () => {
     const [filteredDocuments, setFilteredDocuments] = useState<DocumentResponse[]>([]);
     const [selectedDocument, setSelectedDocument] = useState<DocumentResponse | null>(null);
     const [isActionModalOpen, setIsActionModalOpen] = useState(false);
+    const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
     const navigate = useNavigate();
     const [form] = Form.useForm();
@@ -59,7 +61,7 @@ const DocumentList: React.FC = () => {
         if (serviceType) {
             // Assuming serviceType in filter is the ID or name. 
             // Currently using ID match if available or name match
-             filtered = filtered.filter(doc => doc.serviceType?.id === serviceType);
+             filtered = filtered.filter(doc => doc.serviceTypeId === serviceType);
         }
 
         if (dateRange) {
@@ -81,6 +83,11 @@ const DocumentList: React.FC = () => {
     const handleActionClick = (record: DocumentResponse) => {
         setSelectedDocument(record);
         setIsActionModalOpen(true);
+    };
+
+    const handleHistoryClick = (record: DocumentResponse) => {
+        setSelectedDocument(record);
+        setIsHistoryModalOpen(true);
     };
 
     const handleActionSuccess = () => {
@@ -141,6 +148,9 @@ const DocumentList: React.FC = () => {
                             icon={record.status.code === DocumentStatusCode.DRAFT ? <EditOutlined /> : <EyeOutlined />} 
                             onClick={() => navigate(`/documents/${record.systemDocumentNumber}`)} 
                         />
+                    </Tooltip>
+                    <Tooltip title="History">
+                        <Button icon={<HistoryOutlined />} onClick={() => handleHistoryClick(record)} />
                     </Tooltip>
                     <Button type="primary" size="small" onClick={() => handleActionClick(record)}>
                         Process
@@ -204,6 +214,14 @@ const DocumentList: React.FC = () => {
                     onSuccess={handleActionSuccess}
                     systemDocumentNumber={selectedDocument.systemDocumentNumber}
                     currentStatus={selectedDocument.status.code}
+                />
+            )}
+
+            {selectedDocument && (
+                <DocumentHistoryModal
+                    visible={isHistoryModalOpen}
+                    onCancel={() => setIsHistoryModalOpen(false)}
+                    systemDocumentNumber={selectedDocument.systemDocumentNumber}
                 />
             )}
         </div>

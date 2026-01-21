@@ -52,14 +52,25 @@ export interface DocumentStatus {
 }
 
 export interface DocumentResponse {
+    id: number;
     systemDocumentNumber: string;
     documentNumber: string;
-    documentDate: string; // LocalDate (YYYY-MM-DD)
+    documentDate: string;
     description: string;
+    serviceTypeId: number;
+    serviceTypeName: string;
     status: DocumentStatus;
-    submittedAt: string | null; // LocalDateTime
-    serviceType: ServiceTypeResponse | null;
-    createdByUserId: number;
+    statusName: string;
+}
+
+export interface DocumentWorkflow {
+    id: number;
+    statusName: string;
+    startedAt: string;
+    action: string | null;
+    endedAt: string | null;
+    userName: string | null;
+    note: string | null;
 }
 
 export interface DocumentRequest {

@@ -1,5 +1,5 @@
 import API from "../config/axiosConfig";
-import { DocumentResponse, DocumentRequest, DocumentAction, DocumentActionRequest } from "../types/api";
+import { DocumentResponse, DocumentRequest, DocumentAction, DocumentActionRequest, DocumentWorkflow } from "../types/api";
 
 const getDocuments = async () => {
     const response = await API.get<DocumentResponse[]>("/documents");
@@ -39,7 +39,12 @@ const updateDocument = async (systemDocumentNumber: string, data: DocumentReques
 };
 
 const getAvailableActions = async (systemDocumentNumber: string) => {
-    const response = await API.get<DocumentAction[]>(`/documents/${systemDocumentNumber}/available-actions`);
+    const response = await API.get<DocumentAction[]>(`/documents/${systemDocumentNumber}/actions`);
+    return response.data;
+};
+
+const getDocumentWorkflows = async (systemDocumentNumber: string) => {
+    const response = await API.get<DocumentWorkflow[]>(`/documents/${systemDocumentNumber}/workflows`);
     return response.data;
 };
 
@@ -55,6 +60,7 @@ const DocumentService = {
     updateDocument,
     getAvailableActions,
     applyAction,
+    getDocumentWorkflows,
 };
 
 export default DocumentService;

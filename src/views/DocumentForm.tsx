@@ -38,7 +38,7 @@ const DocumentForm: React.FC = () => {
             form.setFieldsValue({
                 documentNumber: data.documentNumber,
                 documentDate: dayjs(data.documentDate),
-                serviceTypeId: data.serviceType?.id,
+                serviceTypeId: data.serviceTypeId,
                 description: data.description,
             });
 
@@ -100,10 +100,21 @@ const DocumentForm: React.FC = () => {
             setFileList(newFileList);
         },
         beforeUpload: (file: any) => {
+            const isPdf = file.type === 'application/pdf';
+            if (!isPdf) {
+                message.error(`${file.name} is not a PDF file`);
+                return Upload.LIST_IGNORE;
+            }
+            const isLt5M = file.size / 1024 / 1024 < 5;
+            if (!isLt5M) {
+                message.error(`Image must smaller than 5MB!`);
+                return Upload.LIST_IGNORE;
+            }
             setFileList([...fileList, file]);
             return false; // Prevent automatic upload
         },
         fileList,
+        accept: ".pdf"
     };
 
     if (loading) {
