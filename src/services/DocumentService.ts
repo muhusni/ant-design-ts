@@ -39,7 +39,7 @@ const updateDocument = async (systemDocumentNumber: string, data: DocumentReques
 };
 
 const getAvailableActions = async (systemDocumentNumber: string) => {
-    const response = await API.get<DocumentAction[]>(`/documents/${systemDocumentNumber}/actions`);
+    const response = await API.get<DocumentAction[]>(`/documents/${systemDocumentNumber}/available-actions`);
     return response.data;
 };
 
