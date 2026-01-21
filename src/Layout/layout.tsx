@@ -44,6 +44,11 @@ const App: React.FC = () => {
                                 icon: <UserOutlined />,
                                 label: <Link to={"/to-do-list"}>To Do List</Link>,
                             },
+                            {
+                                key: "/documents",
+                                icon: <UserOutlined />,
+                                label: <Link to={"/documents"}>Documents</Link>,
+                            },
                         ]}
                     />
                 </Sider>

@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/layout/layout.tsx","./src/components/privateroute.tsx","./src/config/axiosconfig.tsx","./src/context/authcontext.tsx","./src/routes/approutes.tsx","./src/types/auth.ts","./src/views/homepage.tsx","./src/views/loginpage.tsx","./src/views/todolist.tsx"],"version":"5.6.3"}

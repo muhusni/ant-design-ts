@@ -3,7 +3,9 @@ import HomePage from "../views/HomePage";
 import LoginPage from "../views/LoginPage";
 import PrivateRoute from "../components/PrivateRoute";
 import ToDoList from "../views/ToDoList";
-import Layout from "../layout/Layout"
+import Layout from "../Layout/layout"
+import DocumentList from "../views/DocumentList";
+import DocumentForm from "../views/DocumentForm";
 
 const AppRoutes = () => {
     return (
@@ -13,6 +15,9 @@ const AppRoutes = () => {
                 <Route element={<Layout />}>
                     <Route index element={<HomePage />} />
                     <Route path="/to-do-list" element={<ToDoList />} />
+                    <Route path="/documents" element={<DocumentList />} />
+                    <Route path="/documents/create" element={<DocumentForm />} />
+                    <Route path="/documents/:id" element={<DocumentForm />} />
                 </Route>
             </Route>
         </Routes>

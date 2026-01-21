@@ -1,8 +1,7 @@
 import { createContext, useReducer, ReactNode, useContext, useEffect, useState } from "react";
 import API from "../config/axiosConfig";
 import { UserLogin } from "../types/auth";
-import qs from "qs";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // Auth state type
 interface AuthState {
@@ -10,9 +9,14 @@ interface AuthState {
     isAuthenticated: boolean;
 }
 
+interface LoginRequest {
+    username: string;
+    password: string;
+}
+
 // Actions for reducer
 type AuthAction =
-    | { type: "LOGIN"; payload: any }
+    | { type: "LOGIN"; payload: LoginRequest }
     | { type: "LOGOUT" };
 
 // Initial state
@@ -46,16 +50,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [state, dispatch] = useReducer(authReducer, initialState);
     const [loading, setLoading] = useState(true); // Prevents UI from rendering too soon
     const navigate = useNavigate();
-    const location = useLocation();
 
     // Check authentication before rendering app
     useEffect(() => {
         const checkAuth = async () => {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                setLoading(false);
+                return;
+            }
+
             try {
-                const response = await API.get("http://localhost:8000/me");
+                const response = await API.get("/auth/me");
                 dispatch({ type: "LOGIN", payload: response.data });
-                navigate(location.pathname); // Redirect to home if logged in
+                // navigate(location.pathname); // Redirect to home if logged in
             } catch (error) {
+                localStorage.removeItem("token");
                 dispatch({ type: "LOGOUT" });
             } finally {
                 setLoading(false); // Ensure UI renders only after check
@@ -67,22 +77,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Login function
     const login = async (login_data: UserLogin) => {
         try {
-            await API.post(
-                "http://localhost:8000/login",
-                qs.stringify(login_data),
-                { withCredentials: true }
+            const response = await API.post(
+                "/auth/login",
+                login_data as LoginRequest
             );
-            const user = await API.get("http://localhost:8000/me");
-            dispatch({ type: "LOGIN", payload: user.data });
-            navigate("/"); // Redirect to home after login
+            
+            // Handle different token response structures
+            const token = response.data.token || response.data.access_token || response.data.accessToken;
+
+            if (token) {
+                localStorage.setItem("token", token);
+                const user = await API.get("/auth/me");
+                dispatch({ type: "LOGIN", payload: user.data });
+                navigate("/"); // Redirect to home after login
+            } else {
+                 console.error("Token not found in response:", response.data);
+            }
+           
         } catch (error) {
             console.error("Login failed:", error);
+            throw error;
         }
     };
 
     // Logout function
     const logout = async () => {
-        await API.post("http://localhost:8000/logout", {}, { withCredentials: true });
+        localStorage.removeItem("token");
         dispatch({ type: "LOGOUT" });
         navigate("/login");
     };
